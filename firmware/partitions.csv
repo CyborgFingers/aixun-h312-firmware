@@ -1,0 +1,10 @@
+# The stock layout, unchanged: AiXun's app stays in ota_0 for rollback, ours runs from ota_1.
+# Name,    Type, SubType, Offset,   Size
+nvs,       data, nvs,     0x9000,   0x4000
+otadata,   data, ota,     0xd000,   0x2000
+phy_init,  data, phy,     0xf000,   0x1000
+ota_0,     app,  ota_0,   0x10000,  0x12c000
+ota_1,     app,  ota_1,   0x140000, 0x12c000
+mcu_fw,    data, 0x06,    0x26c000, 0x12c000
+mcu_log,   data, 0x06,    0x398000, 0x1e000
+esp_log,   data, 0x06,    0x3b6000, 0x2d000

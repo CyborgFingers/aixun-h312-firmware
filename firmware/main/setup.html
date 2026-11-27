@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H312 Wi-Fi</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0;padding:16px;background:#f4f4f2;color:#1b1b1b}
+main{max-width:420px;margin:auto}h1{font-size:20px}
+.card{background:#fff;border-radius:10px;padding:14px;margin:12px 0;box-shadow:0 1px 3px #0002}
+button,input{font:inherit;padding:10px;border-radius:8px;border:1px solid #bbb;width:100%;box-sizing:border-box;margin:4px 0}
+button{background:#1b1b1b;color:#fff;border:0}li{list-style:none;padding:8px;border-bottom:1px solid #eee;cursor:pointer}
+ul{padding:0;margin:0}#msg{min-height:1.2em}
+</style></head>
+<body><main>
+<h1>H312 Wi-Fi setup</h1>
+<div class="card" id="st">Reading status…</div>
+<div class="card">
+  <button id="scan">Find networks</button>
+  <ul id="list"></ul>
+  <form id="f"><input name="ssid" id="ssid" placeholder="Network name" required>
+  <input name="pass" type="password" placeholder="Password"><button>Join</button></form>
+  <div id="msg"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function row(text,ssid){const li=document.createElement('li');li.textContent=text;
+ if(ssid!==undefined)li.onclick=()=>{$('ssid').value=ssid;};return li;}
+async function status(){try{const s=await (await fetch('/status')).json();
+ $('st').textContent=`Version ${s.version} · `+(s.connected?`Connected to ${s.ssid} (${s.ip}, ${s.rssi} dBm)`:'Not connected');}
+ catch(e){$('st').textContent='No answer from the gun';}}
+$('scan').onclick=async()=>{$('list').replaceChildren(row('Scanning…'));
+ try{const r=await (await fetch('/scan')).json();
+  $('list').replaceChildren(...r.map(n=>row(`${n.ssid} (${n.rssi} dBm)`,n.ssid)));}
+ catch(e){$('list').replaceChildren(row('Scan failed'));}};
+$('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='Saving…';
+ const r=await fetch('/join',{method:'POST',body:new URLSearchParams(new FormData($('f')))});
+ $('msg').textContent=r.ok?'Saved. Joining…':'Could not save';setTimeout(status,8000);};
+status();
+</script></body></html>

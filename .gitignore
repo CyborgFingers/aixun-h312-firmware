@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+sdkconfig
+sdkconfig.old
+*.key
+*private*.pem
+dependencies.lock
